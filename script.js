@@ -68,6 +68,8 @@ function applySettingsFromQuery(params) {
   document.getElementById('toggleNorth').checked = northUp ? true : false;
 
   if (!isNaN(scale) && !isNaN(x) && !isNaN(z)) {
+    x += 4;
+    z += 4;
     if( northUp) {
       x = -x;
       z = -z;
@@ -189,10 +191,12 @@ function coordinatesFromScreen(screenX, screenY) {
       x = -x;
       y = -y;
     }
-    return {x: x, z: y};
+    return {x: x - 4, z: y - 4};
 }
 
 function screenFromCoordinates(x, z){
+    x += 4;
+    z += 4;
     if( northUp) {
       x = -x;
       z = -z;
@@ -230,8 +234,8 @@ let currentPlanet = params.get('planet') || 'lunar';
 let currentRegionType = params.get('region') || 'mining';
 let selectedRegions = [0];
 let northUp = true;
-let mapWidth = 4000;
-let mapHeight = 4000;
+let mapWidth = 4096;
+let mapHeight = 4096;
 
 let updateRender = () => { };
 let render = () => { };
@@ -350,7 +354,7 @@ async function loadMap(planet, regionType) {
     const [mouseX, mouseY] = d3.pointer(event);
     const {x, z} = coordinatesFromScreen(mouseX, mouseY);
 
-    if (x < -mapWidth / 2 || x > mapWidth / 2 || z < -mapHeight / 2 || z > mapHeight / 2) {
+    if (x < -mapWidth / 2 - 4 || x > mapWidth / 2 - 4 || z < -mapHeight / 2 - 4 || z > mapHeight / 2 - 4) {
       hideTooltip();
       return;
     }
@@ -488,8 +492,8 @@ async function loadMap(planet, regionType) {
     spawn.attr("transform", `translate(${contentOffsetX}, ${contentOffsetY}) ${currentTransform}`);
 
     Object.entries(allData.start_locations).forEach(([name, coords]) => {
-      let px = coords[0] / mapWidth + 0.5;
-      let py = 1.0 - (coords[1] / mapHeight + 0.5);
+      let px = (coords[0] + 4) / mapWidth + 0.5;
+      let py = 1.0 - ((coords[1] + 4) / mapHeight + 0.5);
       if (northUp) {
         px = 1 - px;
         py = 1 - py;
